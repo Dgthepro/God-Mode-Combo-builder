@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070912">
+<title>GOD MODE — Combo Engine</title>
+<style>
+:root{--bg:#070912;--card:#101522;--card2:#0b101a;--line:#252d3c;--txt:#f7f8fc;--muted:#929bad;--purple:#8b5cf6;--green:#35d48a;--yellow:#f5c451;--red:#ff6874}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(800px 500px at 50% -10%,#28164f 0%,#070912 58%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:20px 14px 40px}.hero{text-align:center;padding:14px 0 20px}.hero h1{margin:0;font-size:32px;letter-spacing:-1px}.hero p{margin:7px 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.card{background:linear-gradient(180deg,#111725,#0d121d);border:1px solid var(--line);border-radius:17px;padding:14px;box-shadow:0 10px 35px #0005}.metric small{color:var(--muted)}.metric strong{display:block;font-size:22px;margin-top:4px}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.field input,.field select{width:100%;background:#080c14;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+.full{grid-column:1/-1}.sports{display:flex;gap:7px;flex-wrap:wrap}.sports button,.btn{border:1px solid var(--line);background:#151b28;color:var(--txt);border-radius:10px;padding:9px 11px;font-weight:700}.sports button.active{background:#28194f;border-color:#8b5cf6}
+.primary{width:100%;border:0!important;background:linear-gradient(135deg,#7c3aed,#a855f7)!important;font-size:15px;padding:13px!important}
+.section{margin-top:12px}.section h2{font-size:17px;margin:0 0 10px}.table{overflow:hidden}.row{display:grid;grid-template-columns:80px minmax(130px,1fr) 75px 75px 75px 45px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #1d2430;font-size:13px}.head{font-size:10px;color:var(--muted);text-transform:uppercase}.pill{display:inline-block;border-radius:99px;background:#1b2230;padding:4px 7px;font-size:10px;font-weight:800}.good{color:var(--green)}.yellow{color:var(--yellow)}.bad{color:var(--red)}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.combo h3{margin:0 0 4px;font-size:15px}.combo .odds{font-size:27px;font-weight:900}.combo .meta{font-size:11px;color:var(--muted);line-height:1.5}.combo ul{margin:10px 0 0;padding-left:18px;font-size:12px}.combo li{margin:5px 0}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}.note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:12px}
+.empty{color:var(--muted);text-align:center;padding:20px}.danger{color:var(--red)}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:repeat(2,1fr)}.results{grid-template-columns:1fr}}
+@media(max-width:520px){.row{grid-template-columns:55px minmax(110px,1fr) 55px 55px 48px 30px}.head{display:none}.row>div:nth-child(4),.row>div:nth-child(5){font-size:11px}.hero h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<h1>🔥 GOD MODE</h1>
+<p>Multi-Sport Value Combo Engine</p>
+</div>
+
+<div class="grid">
+<div class="card metric"><small>Stake</small><strong id="mStake">$5.00</strong></div>
+<div class="card metric"><small>Legs</small><strong id="mLegs">0</strong></div>
+<div class="card metric"><small>Combo odds</small><strong id="mOdds">1.00x</strong></div>
+<div class="card metric"><small>Model chance</small><strong id="mChance">0%</strong></div>
+</div>
+
+<div class="card controls section">
+<div class="field"><label>Stake ($)</label><input id="stake" type="number" min=".5" step=".5" value="5"></div>
+<div class="field"><label>Target legs</label><input id="target" type="number" min="3" max="15" value="8"></div>
+<div class="field"><label>Min model %</label><input id="minConf" type="number" min="50" max="99" value="68"></div>
+<div class="field"><label>Max same sport</label><input id="maxSame" type="number" min="1" max="15" value="3"></div>
+
+<div class="full"><label style="color:var(--muted);font-size:11px">SPORT FILTER</label>
+<div class="sports" id="sports">
+<button class="active" data-s="ALL">ALL</button><button data-s="SOCCER">⚽ Soccer</button><button data-s="TENNIS">🎾 Tennis</button><button data-s="BASKETBALL">🏀 Basketball</button><button data-s="MLB">⚾ MLB</button><button data-s="NFL">🏈 NFL</button>
+</div></div>
+
+<div class="full"><button class="primary" id="generate">⚡ GENERATE GOD MODE</button></div>
+</div>
+
+<div class="card section table">
+<h2>Leg Board</h2>
+<div class="row head"><div>Sport</div><div>Selection</div><div>Odds</div><div>Model</div><div>Value</div><div>✓</div></div>
+<div id="board"></div>
+</div>
+
+<div class="section">
+<div class="actions">
+<button class="btn" id="demo">Load Demo Board</button>
+<button class="btn" id="clear">Clear</button>
+</div>
+</div>
+
+<div class="section"><h2>🔥 Generated Combos</h2><div class="results" id="results"></div></div>
+
+<div class="card note section">
+<strong>What “Value” means:</strong> model probability minus the probability implied by the decimal odds. Positive value means the entered model probability is higher than the odds imply.<br><br>
+<strong>Important:</strong> this is an optimizer, not a guarantee. The live version needs a sportsbook/odds data source and a real statistical model. Never treat the displayed model percentages as verified predictions.
+</div>
+</div>
+
+<script>
+const initial=[
+["SOCCER","Under 4.5 Goals",1.25,82],["SOCCER","Over 1.5 Goals",1.28,79],["SOCCER","Double Chance 1X",1.34,76],
+["TENNIS","Player A ML",1.24,81],["TENNIS","Player B +1.5 Sets",1.38,75],["TENNIS","Over 18.5 Games",1.45,70],["TENNIS","Player C ML",1.31,77],
+["BASKETBALL","Team A +6.5",1.42,73],["BASKETBALL","Team B ML",1.35,76],["BASKETBALL","Under 229.5",1.43,71],["BASKETBALL","Team C +8.5",1.32,78],
+["MLB","Team A ML",1.37,75],["MLB","Team B +1.5",1.31,80],["MLB","Under 9.5",1.44,72],["MLB","Team C ML",1.40,73],
+["NFL","Team A +7.5",1.40,74],["NFL","Under 47.5",1.43,72],["NFL","Team B ML",1.36,77],["NFL","Over 41.5",1.45,69]
+];
+let data=[...initial], selected=new Set(), sport="ALL";
+
+const $=id=>document.getElementById(id);
+function key(x){return x.join("¦")}
+function val(x){return x[3]/100-(1/x[2])}
+function renderBoard(){
+ const min=+$("minConf").value;
+ const list=data.filter(x=>(sport==="ALL"||x[0]===sport)&&x[3]>=min);
+ if(!list.length){$("board").innerHTML='<div class="empty">No legs match your filters.</div>';return}
+ $("board").innerHTML=list.map((x,i)=>{
+  const v=val(x), cls=v>.04?"good":v>0?"yellow":"bad", k=key(x);
+  return `<div class="row"><div><span class="pill">${x[0]}</span></div><div>${x[1]}</div><div>${x[2].toFixed(2)}</div><div>${x[3]}%</div><div class="${cls}">${(v*100).toFixed(1)}%</div><div><input type="checkbox" ${selected.has(k)?"checked":""} data-k="${encodeURIComponent(k)}"></div></div>`
+ }).join("");
+ $("board").querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{const k=decodeURIComponent(c.dataset.k);selected.has(k)?selected.delete(k):selected.add(k);updateTop()});
+}
+function chosen(){return data.filter(x=>selected.has(key(x)))}
+function stats(a){let d=1,p=1;for(const x of a){d*=x[2];p*=x[3]/100}return [d,p]}
+function updateTop(){
+ const a=chosen(),[d,p]=stats(a);
+ $("mStake").textContent="$"+(+$("stake").value).toFixed(2);
+ $("mLegs").textContent=a.length;
+ $("mOdds").textContent=d.toFixed(2)+"x";
+ $("mChance").textContent=(p*100).toFixed(3)+"%";
+}
+function score(x,mode){
+ const v=val(x);
+ if(mode==="SAFE")return x[3]*1.3+v*100;
+ if(mode==="VALUE")return v*100+x[3]*.25;
+ return v*100+x[3]*.10;
+}
+function build(mode){
+ const target=Math.min(15,Math.max(3,+$("target").value)), maxSame=Math.max(1,+$("maxSame").value), min=+$("minConf").value;
+ let pool=(chosen().length?chosen():data.filter(x=>(sport==="ALL"||x[0]===sport)&&x[3]>=min)).filter(x=>x[3]>=min);
+ pool.sort((a,b)=>score(b,mode)-score(a,mode));
+ const out=[],count={};
+ for(const x of pool){if(out.length>=target)break;if((count[x[0]]||0)>=maxSame)continue;out.push(x);count[x[0]]=(count[x[0]]||0)+1}
+ return out;
+}
+function comboCard(title,mode,tag){
+ const a=build(mode),[d,p]=stats(a),stake=+$("stake").value,pay=stake*d;
+ if(!a.length)return `<div class="card combo"><h3>${title}</h3><div class="empty">Add or load legs first.</div></div>`;
+ return `<div class="card combo"><h3>${tag} ${title}</h3><div class="odds">${d.toFixed(2)}x</div><div class="meta">${a.length} legs<br>Model hit chance: ${(p*100).toFixed(3)}%<br>$${stake.toFixed(2)} → $${pay.toFixed(2)}</div><ul>${a.map(x=>`<li>${x[0]} — ${x[1]} <span class="pill">${x[2].toFixed(2)}</span></li>`).join("")}</ul></div>`;
+}
+function generate(){
+ $("results").innerHTML=comboCard("Safe Value","SAFE","🛡️")+comboCard("Value Hunter","VALUE","💎")+comboCard("God Mode","GOD","🔥");
+ updateTop();
+}
+function loadDemo(){data=[...initial];selected.clear();renderBoard();generate()}
+$("generate").onclick=generate;$("demo").onclick=loadDemo;
+$("clear").onclick=()=>{selected.clear();data=[];renderBoard();generate()};
+$("stake").oninput=()=>{updateTop();generate()};$("target").oninput=generate;$("minConf").oninput=()=>{renderBoard();generate()};$("maxSame").oninput=generate;
+$("sports").onclick=e=>{if(e.target.tagName!=="BUTTON")return;sport=e.target.dataset.s;document.querySelectorAll("#sports button").forEach(b=>b.classList.toggle("active",b===e.target));renderBoard();generate()};
+loadDemo();
+</script>
+</body>
+</html>
